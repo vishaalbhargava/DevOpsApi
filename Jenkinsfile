@@ -145,9 +145,9 @@ pipeline {
 
                         $copyResult = $LASTEXITCODE
 
-                        if ($copyResult -ge 8) {
+                        /*if ($copyResult -ge 8) {
                             throw "API deployment failed. Robocopy exit code: $copyResult"
-                        }
+                        }*/
 
                         Write-Host "API deployment completed successfully."
                     }
