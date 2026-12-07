@@ -15,6 +15,9 @@ pipeline {
 
         // IIS deployment directories
         API_DEPLOY = 'C:\\inetpub\\wwwroot\\MasterLookupBackend'
+		
+		// Actual IIS Website Name
+        IIS_SITE_NAME = 'Default'
     }
 
     stages {
@@ -54,7 +57,21 @@ pipeline {
                 '''
             }
         }
+		
+		stage('Validate API Publish') {
+            steps {
+                bat '''
+                    if not exist "%API_PUBLISH%\\MasterLookup.Api.dll" (
+                        echo ERROR: Published API DLL not found!
+                        exit /b 1
+                    )
 
+                    echo API publish validation successful.
+                '''
+            }
+        }
+		
+		/*
         stage('Deploy API to IIS') {
             steps {
                 bat '''
@@ -69,8 +86,91 @@ pipeline {
                     if exist "%API_DEPLOY%\\app_offline.htm" del "%API_DEPLOY%\\app_offline.htm"
                 '''
             }
-        }
+        }*/
+		
+		stage('Deploy API to IIS') {
+            steps {
+                powershell '''
+                    $ErrorActionPreference = "Stop"
 
+                    Import-Module WebAdministration
+
+                    $siteName = $env:IIS_SITE_NAME
+                    $source = $env:API_PUBLISH
+                    $destination = $env:API_DEPLOY
+
+                    $wasStarted = $false
+
+                    try {
+                        # Validate IIS Website
+                        $site = Get-Website -Name $siteName -ErrorAction Stop
+
+                        if ($null -eq $site) {
+                            throw "IIS Website not found: $siteName"
+                        }
+
+                        # Remember initial website state
+                        $wasStarted = ($site.State -eq "Started")
+
+                        # Stop IIS Website
+                        if ($wasStarted) {
+                            Write-Host "Stopping IIS Website: $siteName"
+
+                            Stop-Website -Name $siteName
+
+                            Write-Host "IIS Website stopped successfully."
+                        }
+
+                        # Validate published files
+                        if (!(Test-Path "$source\\MasterLookup.Api.dll")) {
+                            throw "Published API files not found: $source"
+                        }
+
+                        # Create deployment directory
+                        if (!(Test-Path $destination)) {
+                            New-Item -ItemType Directory -Path $destination -Force | Out-Null
+                        }
+
+                        # Remove stale offline marker, if present
+                        $offlineFile = Join-Path $destination "app_offline.htm"
+
+                        if (Test-Path $offlineFile) {
+                            Remove-Item $offlineFile -Force
+                        }
+
+                        # Deploy API files
+                        Write-Host "Publishing API files to IIS..."
+
+                        & robocopy "$source" "$destination" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
+
+                        $copyResult = $LASTEXITCODE
+
+                        if ($copyResult -ge 8) {
+                            throw "API deployment failed. Robocopy exit code: $copyResult"
+                        }
+
+                        Write-Host "API deployment completed successfully."
+                    }
+                    finally {
+                        # Restart IIS Website
+                        if ($wasStarted) {
+                            Write-Host "Starting IIS Website: $siteName"
+
+                            $currentSite = Get-Website -Name $siteName -ErrorAction Stop
+
+                            if ($currentSite.State -ne "Started") {
+                                Start-Website -Name $siteName
+                            }
+
+                            Write-Host "IIS Website started successfully."
+                        }
+                        else {
+                            Write-Host "Website was initially stopped. Keeping it stopped."
+                        }
+                    }
+                '''
+            }
+        }
     }
 
     post {
