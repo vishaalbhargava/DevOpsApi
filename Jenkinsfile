@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         // ASP.NET Core project
-        API_PROJECT = 'D:\DotNetProjects\Live Projects\GIT Sandbox\DevOpsProject\MasterLookup.Api\MasterLookup.Api.csproj'
+        API_PROJECT = 'DevOpsApi\MasterLookup.Api.csproj'
 
         // Temporary build directories
         API_PUBLISH = 'C:\\JenkinsBuild\\API'
