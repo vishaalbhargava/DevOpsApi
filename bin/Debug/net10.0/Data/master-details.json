@@ -1,0 +1,156 @@
+[
+  {
+    "id": 1,
+    "masterId": 1,
+    "key": "US",
+    "value": "United States",
+    "description": "North America",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 2,
+    "masterId": 1,
+    "key": "IN",
+    "value": "India",
+    "description": "Asia Pacific",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 3,
+    "masterId": 1,
+    "key": "GB",
+    "value": "United Kingdom",
+    "description": "Europe",
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 4,
+    "masterId": 1,
+    "key": "DE",
+    "value": "Germany",
+    "description": "Europe",
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 5,
+    "masterId": 2,
+    "key": "USD",
+    "value": "US Dollar ($)",
+    "description": null,
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 6,
+    "masterId": 2,
+    "key": "INR",
+    "value": "Indian Rupee (\u20B9)",
+    "description": null,
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 7,
+    "masterId": 2,
+    "key": "EUR",
+    "value": "Euro (\u20AC)",
+    "description": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 8,
+    "masterId": 3,
+    "key": "ENG",
+    "value": "Engineering",
+    "description": "Product \u0026 Platform",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 9,
+    "masterId": 3,
+    "key": "OPS",
+    "value": "DevOps \u0026 SRE",
+    "description": "Infrastructure",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 10,
+    "masterId": 3,
+    "key": "FIN",
+    "value": "Finance",
+    "description": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 11,
+    "masterId": 4,
+    "key": "P1",
+    "value": "Critical",
+    "description": "Immediate response",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 12,
+    "masterId": 4,
+    "key": "P2",
+    "value": "High",
+    "description": null,
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 13,
+    "masterId": 4,
+    "key": "P3",
+    "value": "Normal",
+    "description": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 14,
+    "masterId": 4,
+    "key": "P4",
+    "value": "Low",
+    "description": null,
+    "sortOrder": 4,
+    "isActive": false,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  }
+]

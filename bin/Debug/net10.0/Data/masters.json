@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "code": "COUNTRY",
+    "name": "Countries",
+    "description": "ISO country code to name lookup",
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 2,
+    "code": "CURRENCY",
+    "name": "Currencies",
+    "description": "Supported billing currencies",
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 3,
+    "code": "DEPARTMENT",
+    "name": "Departments",
+    "description": "Internal organization departments",
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  },
+  {
+    "id": 4,
+    "code": "PRIORITY",
+    "name": "Ticket Priorities",
+    "description": "Support ticket severity levels",
+    "isActive": true,
+    "createdAt": "2026-12-07T06:38:13.8415225Z",
+    "updatedAt": null
+  }
+]
