@@ -141,16 +141,22 @@ pipeline {
                         # Deploy API files
                         Write-Host "Publishing API files to IIS..."
 
-                        & robocopy "$source" "$destination" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
+                        #& robocopy "$source" "$destination" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
+
+						& robocopy "$source" "$destination" /E /COPY:DAT /R:2 /W:5 
 
                         <# this is multiline comments
+							/E	Copies all subdirectories, including empty ones
+							/COPY:DAT	Copies data, attributes and timestamps
+							/R:2	Retries failed copies twice
+							/W:5	Waits 5 seconds between retries
+						#>
+						
 						$copyResult = $LASTEXITCODE
 
                         if ($copyResult -ge 8) {
                             throw "API deployment failed. Robocopy exit code: $copyResult"
                         }
-						#>
-
                         Write-Host "API deployment completed successfully."
                     }
                     finally {
