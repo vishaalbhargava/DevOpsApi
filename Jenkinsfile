@@ -143,13 +143,13 @@ pipeline {
 
                         & robocopy "$source" "$destination" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
 
-                        /*
+                        <# this is multiline comments
 						$copyResult = $LASTEXITCODE
 
                         if ($copyResult -ge 8) {
                             throw "API deployment failed. Robocopy exit code: $copyResult"
                         }
-						*/
+						#>
 
                         Write-Host "API deployment completed successfully."
                     }
