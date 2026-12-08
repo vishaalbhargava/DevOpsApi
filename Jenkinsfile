@@ -21,7 +21,7 @@ pipeline {
 		// Actual IIS Website Name
         IIS_SITE_NAME = 'Default'
 		
-		IIS_APP_POOL        = 'MasterLookupAPI'
+		IIS_APP_POOL        = 'Classic .NET AppPool'
         
 		GIT_BRANCH          = '*/main'
 		
@@ -186,6 +186,10 @@ pipeline {
                         if ($copyResult -ge 8) {
                             throw "API deployment failed. Robocopy exit code: $copyResult"
                         }
+						else {
+							Write-Host "Files copied successfully."
+							exit 0
+						}
                         Write-Host "API deployment completed successfully."
                     }
                     finally {
