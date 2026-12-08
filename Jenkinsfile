@@ -10,6 +10,8 @@ pipeline {
         // ASP.NET Core project
         API_PROJECT = 'MasterLookup.Api.csproj'
 
+ 		CONFIGURATION       = 'Release'
+ 
         // Temporary build directories
         API_PUBLISH = 'C:\\JenkinsBuild\\API'
 
@@ -18,6 +20,11 @@ pipeline {
 		
 		// Actual IIS Website Name
         IIS_SITE_NAME = 'Default'
+		
+		IIS_APP_POOL        = 'MasterLookupAPI'
+        
+		GIT_BRANCH          = '*/main'
+		
     }
 
     stages {
@@ -43,7 +50,7 @@ pipeline {
 
         stage('Build .NET API') {
             steps {
-                bat 'dotnet build "%API_PROJECT%" -c Release --no-restore'
+                bat 'dotnet build "%API_PROJECT%" -c  %CONFIGURATION% --no-restore'
             }
         }
 
@@ -51,7 +58,7 @@ pipeline {
             steps {
                 bat '''
                     dotnet publish "%API_PROJECT%" ^
-                    -c Release ^
+                    -c  %CONFIGURATION% ^
                     -o "%API_PUBLISH%" ^
                     --no-restore
                 '''
@@ -94,14 +101,33 @@ pipeline {
                     $ErrorActionPreference = "Stop"
 
                     Import-Module WebAdministration
-
+					
+					$pool = $env:IIS_APP_POOL
                     $siteName = $env:IIS_SITE_NAME
                     $source = $env:API_PUBLISH
                     $destination = $env:API_DEPLOY
 
                     $wasStarted = $false
-
+					
+					if (!(Test-Path $source)) {
+                        throw "Publish folder not found: $source"
+                    }
+                    
+					if (!(Test-Path "IIS:\\AppPools\\$pool")) {
+                        throw "IIS App Pool not found: $pool"
+                    }
+					
                     try {
+						# Stop App Pool
+						if ((Get-WebAppPoolState -Name $pool).Value -ne "Stopped") {
+                            Stop-WebAppPool -Name $pool
+                            # Wait until IIS releases files.
+                            for ($i = 0; $i -lt 30; $i++) {
+                                Start-Sleep -Seconds 1
+                                if ((Get-WebAppPoolState -Name $pool).Value -eq "Stopped") { break }
+                            }
+                        }
+						
                         # Validate IIS Website
                         $site = Get-Website -Name $siteName -ErrorAction Stop
 
@@ -140,17 +166,20 @@ pipeline {
 
                         # Deploy API files
                         Write-Host "Publishing API files to IIS..."
-
-                        #& robocopy "$source" "$destination" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
-
-						& robocopy "$source" "$destination" /E /COPY:DAT /R:2 /W:5 
-
-                        <# this is multiline comments
+                        
+						#This PowerShell command creates the destination directory if it does not already exist.
+						& New-Item -ItemType Directory -Force -Path $destination | Out-Null
+						
+						<# this is multiline comments
 							/E	Copies all subdirectories, including empty ones
 							/COPY:DAT	Copies data, attributes and timestamps
 							/R:2	Retries failed copies twice
 							/W:5	Waits 5 seconds between retries
 						#>
+						
+						#& robocopy "$source" "$destination" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
+						#& robocopy "$source" "$destination" /E /COPY:DAT /R:2 /W:5 
+						& robocopy $source $destination /E /COPY:DAT /DCOPY:DAT /R:3 /W:5
 						
 						$copyResult = $LASTEXITCODE
 
@@ -160,6 +189,10 @@ pipeline {
                         Write-Host "API deployment completed successfully."
                     }
                     finally {
+						
+						# Start App Pool
+						Start-WebAppPool -Name $pool
+						
                         # Restart IIS Website
                         if ($wasStarted) {
                             Write-Host "Starting IIS Website: $siteName"
