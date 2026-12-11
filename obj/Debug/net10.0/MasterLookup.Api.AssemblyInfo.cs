@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MasterLookup.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20a17b076599c51d7e9931d55287988c68bca2f3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d0c8d1e115cf894b3cf0c61862eae5b585ab2d81")]
 [assembly: System.Reflection.AssemblyProductAttribute("MasterLookup.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MasterLookup.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

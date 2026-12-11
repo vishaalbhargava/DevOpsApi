@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "+Insgq7Xu8A=",
+  "dgSpecHash": "UHxZ9warr3M=",
   "success": true,
-  "projectFilePath": "D:\\DotNetProjects\\Live Projects\\GIT Sandbox\\DevOpsProject\\MasterLookup.Api\\MasterLookup.Api.csproj",
+  "projectFilePath": "D:\\DotNetProjects\\Live Projects\\GIT Sandbox\\DevOpsProject\\masterlookup.api\\MasterLookup.Api.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\shera\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.14\\microsoft.aspnetcore.openapi.10.0.14.nupkg.sha512",
-    "C:\\Users\\shera\\.nuget\\packages\\microsoft.openapi\\2.12.2\\microsoft.openapi.2.12.2.nupkg.sha512"
+    "D:\\nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.14\\microsoft.aspnetcore.openapi.10.0.14.nupkg.sha512",
+    "D:\\nuget\\packages\\microsoft.openapi\\2.12.2\\microsoft.openapi.2.12.2.nupkg.sha512"
   ],
   "logs": []
 }

@@ -34,5 +34,23 @@
     "isActive": true,
     "createdAt": "2026-12-07T06:38:13.8415225Z",
     "updatedAt": null
+  },
+  {
+    "id": 5,
+    "code": "IND",
+    "name": "India",
+    "description": "India",
+    "isActive": true,
+    "createdAt": "2026-12-07T06:42:16.4657822Z",
+    "updatedAt": null
+  },
+  {
+    "id": 6,
+    "code": "GEN",
+    "name": "Gender",
+    "description": "Gender",
+    "isActive": true,
+    "createdAt": "2026-12-07T06:43:15.1819709Z",
+    "updatedAt": null
   }
 ]

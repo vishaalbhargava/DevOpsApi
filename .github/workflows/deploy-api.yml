@@ -1,0 +1,187 @@
+# Manually triggered: GitHub > Actions > "Deploy MasterLookup API (IIS)" > Run workflow
+# Runs on the self-hosted Windows runner, builds + publishes the API, and deploys it to IIS.
+
+name: Deploy MasterLookup API (IIS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_path:
+        description: 'IIS physical path for the API'
+        required: true
+        default: 'C:\inetpub\wwwroot\MasterLookupBackend'
+      app_pool:
+        description: 'IIS application pool name'
+        required: true
+        default: 'Classic .NET AppPool'
+      health_url:
+        description: 'Health URL to check after deploy (empty = skip), e.g. http://localhost:8085/health'
+        required: false
+        default: ''
+
+# Never run two deployments at the same time
+concurrency:
+  group: deploy-masterlookup-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_FILE: MasterLookup.Api.csproj
+  APP_DLL: MasterLookup.Api.dll
+  CONFIGURATION: Release
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  BACKUP_ROOT: 'C:\DeployBackups\MasterLookupBackend'
+
+defaults:
+  run:
+    # Windows PowerShell 5.1: always present on Windows Server, and WebAdministration works natively in it
+    shell: powershell
+
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          clean: true
+
+      - name: Check .NET 10 SDK
+        id: sdk
+        run: |
+          $hasSdk = $false
+          if (Get-Command dotnet -ErrorAction SilentlyContinue) {
+            $hasSdk = [bool](dotnet --list-sdks | Select-String -Pattern '^10\.')
+          }
+          Write-Host ".NET 10 SDK installed: $hasSdk"
+          "installed=$($hasSdk.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Install .NET 10 SDK (only if missing)
+        if: steps.sdk.outputs.installed != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Show environment
+        run: |
+          dotnet --info
+          Write-Host "Branch/ref : ${{ github.ref_name }}"
+          Write-Host "Commit     : ${{ github.sha }}"
+          Write-Host "Run by     : ${{ github.actor }}"
+
+      # bin/obj are committed in this repo with paths from a dev machine; drop them so restore/build start clean
+      - name: Clean bin/obj
+        run: |
+          foreach ($d in 'bin', 'obj') {
+            if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+          }
+
+      - name: Restore
+        run: dotnet restore "$env:PROJECT_FILE"
+
+      - name: Build
+        run: dotnet build "$env:PROJECT_FILE" -c $env:CONFIGURATION --no-restore
+
+      - name: Publish
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'publish'
+          if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+          dotnet publish "$env:PROJECT_FILE" -c $env:CONFIGURATION -o "$out" --no-build
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
+
+          if (!(Test-Path (Join-Path $out $env:APP_DLL))) { throw "$env:APP_DLL not found in publish output" }
+          if (!(Test-Path (Join-Path $out 'web.config'))) { throw "web.config not found in publish output" }
+          Write-Host "Publish OK: $out"
+
+      - name: Deploy to IIS
+        env:
+          DEPLOY_PATH: ${{ inputs.deploy_path }}
+          APP_POOL: ${{ inputs.app_pool }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module WebAdministration
+
+          $source = Join-Path $env:RUNNER_TEMP 'publish'
+          $dest   = $env:DEPLOY_PATH
+          $pool   = $env:APP_POOL
+
+          if (!(Test-Path "IIS:\AppPools\$pool")) { throw "IIS app pool not found: $pool" }
+          if (!(Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
+
+          # ---- Backup current deployment (keep last 5) ----
+          if (Get-ChildItem $dest -Force -ErrorAction SilentlyContinue | Select-Object -First 1) {
+            $backup = Join-Path $env:BACKUP_ROOT (Get-Date -Format 'yyyyMMdd-HHmmss')
+            New-Item -ItemType Directory -Path $backup -Force | Out-Null
+            & robocopy $dest $backup /E /R:1 /W:1 /NFL /NDL /NJH /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "Backup failed. Robocopy exit code: $LASTEXITCODE" }
+            Write-Host "Backup created: $backup"
+            Get-ChildItem $env:BACKUP_ROOT -Directory | Sort-Object Name -Descending |
+              Select-Object -Skip 5 | Remove-Item -Recurse -Force
+          }
+
+          # ---- Stop app pool so IIS releases the DLL locks ----
+          $wasRunning = (Get-WebAppPoolState -Name $pool).Value -ne 'Stopped'
+          try {
+            if ($wasRunning) {
+              Write-Host "Stopping app pool: $pool"
+              Stop-WebAppPool -Name $pool
+              for ($i = 0; $i -lt 30; $i++) {
+                if ((Get-WebAppPoolState -Name $pool).Value -eq 'Stopped') { break }
+                Start-Sleep -Seconds 1
+              }
+              if ((Get-WebAppPoolState -Name $pool).Value -ne 'Stopped') { throw "App pool '$pool' did not stop in 30s" }
+              Start-Sleep -Seconds 2   # let w3wp fully exit
+            }
+
+            # ---- Copy files ----
+            # Data\ holds the live JSON data written by the API: never overwrite it.
+            # On the very first deploy (no Data folder yet) the seed files are copied.
+            $exclude = @()
+            if (Test-Path (Join-Path $dest 'Data')) { $exclude = @('/XD', (Join-Path $source 'Data')) }
+
+            Write-Host "Copying $source -> $dest"
+            & robocopy $source $dest /E /COPY:DAT /DCOPY:DAT /R:3 /W:5 /NP @exclude
+            $rc = $LASTEXITCODE
+            # Robocopy: 0-7 = success, 8+ = failure
+            if ($rc -ge 8) { throw "Deployment copy failed. Robocopy exit code: $rc" }
+            Write-Host "Files copied (robocopy code $rc)."
+
+            # App pool identity must be able to write Data\*.json
+            $dataDir = Join-Path $dest 'Data'
+            if (!(Test-Path $dataDir)) { New-Item -ItemType Directory -Path $dataDir -Force | Out-Null }
+            & icacls $dataDir /grant "IIS AppPool\$($pool):(OI)(CI)M" /T /Q | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "icacls could not grant write access on $dataDir (code $LASTEXITCODE)" }
+          }
+          finally {
+            Write-Host "Starting app pool: $pool"
+            Start-WebAppPool -Name $pool
+          }
+
+          Write-Host "Deployment completed."
+          exit 0   # robocopy leaves non-zero LASTEXITCODE (1 = files copied); don't let the runner treat it as failure
+
+      - name: Health check
+        if: inputs.health_url != ''
+        env:
+          HEALTH_URL: ${{ inputs.health_url }}
+        run: |
+          for ($i = 1; $i -le 10; $i++) {
+            try {
+              $r = Invoke-WebRequest -Uri $env:HEALTH_URL -UseBasicParsing -TimeoutSec 10
+              if ($r.StatusCode -eq 200) {
+                Write-Host "Healthy (attempt $i):"
+                Write-Host $r.Content
+                exit 0
+              }
+            } catch {
+              Write-Host "Attempt $i failed: $($_.Exception.Message)"
+            }
+            Start-Sleep -Seconds 5
+          }
+          throw "Health check failed: $env:HEALTH_URL"

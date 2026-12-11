@@ -25,6 +25,11 @@ pipeline {
         
 		GIT_BRANCH          = '*/main'
 		
+		// Docker
+		IMAGE_NAME = 'masterlookup-api'
+        CONTAINER_NAME = 'masterlookup-container'
+        DOCKER_PORT = '8080'
+		
     }
 
     stages {
@@ -54,6 +59,43 @@ pipeline {
             }
         }
 
+ 		stage('Test') {
+            steps {
+                echo 'Running tests...'
+                bat 'dotnet test -c Release'
+            }
+        }
+		
+		stage('Docker Build') {
+            steps {
+                echo 'Building Docker image...'
+
+                bat 'docker build -t %IMAGE_NAME%:latest .'
+            }
+        }
+		
+		stage('Stop Old Container') {
+            steps {
+                bat '''
+                    docker rm -f %CONTAINER_NAME% 2>NUL
+                    exit /b 0
+                '''
+            }
+        }
+		
+		stage('Deploy') {
+            steps {
+                echo 'Starting new Docker container...'
+
+                bat '''
+                    docker run -d ^
+                    --name %CONTAINER_NAME% ^
+                    -p %DOCKER_PORT%:8080 ^
+                    %IMAGE_NAME%:latest
+                '''
+            }
+        }
+		
         stage('Publish .NET API') {
             steps {
                 bat '''

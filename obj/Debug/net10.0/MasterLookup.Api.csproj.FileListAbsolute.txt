@@ -33,3 +33,14 @@ D:\DotNetProjects\Live Projects\GIT Sandbox\DevOpsProject\MasterLookup.Api\obj\D
 D:\DotNetProjects\Live Projects\GIT Sandbox\DevOpsProject\MasterLookup.Api\obj\Debug\net10.0\ref\MasterLookup.Api.dll
 D:\DotNetProjects\Live Projects\GIT Sandbox\DevOpsProject\MasterLookup.Api\bin\Debug\net10.0\Data\master-details.json
 D:\DotNetProjects\Live Projects\GIT Sandbox\DevOpsProject\MasterLookup.Api\bin\Debug\net10.0\Data\masters.json
+D:\DotNetProjects\Live Projects\GIT Sandbox\DevOpsProject\masterlookup.api\obj\Debug\net10.0\MasterLookup.Api.sourcelink.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\appsettings.Development.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\appsettings.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\Data\master-details.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\Data\masters.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\MasterLookup.Api.staticwebassets.endpoints.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\MasterLookup.Api.exe
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\MasterLookup.Api.deps.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\MasterLookup.Api.runtimeconfig.json
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\MasterLookup.Api.dll
+C:\Users\shera\AppData\Local\Temp\claude\s\651464368323\scratchpad\apiout\MasterLookup.Api.pdb

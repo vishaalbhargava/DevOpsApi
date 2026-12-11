@@ -1,6 +1,11 @@
 @MasterLookup.Api_HostAddress = http://localhost:5010
 
-GET {{MasterLookup.Api_HostAddress}}/weatherforecast/
+### Health status (default route)
+GET {{MasterLookup.Api_HostAddress}}/
+Accept: application/json
+
+### Health status
+GET {{MasterLookup.Api_HostAddress}}/health
 Accept: application/json
 
 ###

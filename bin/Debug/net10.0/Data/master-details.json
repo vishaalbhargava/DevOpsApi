@@ -152,5 +152,38 @@
     "isActive": false,
     "createdAt": "2026-12-07T06:38:13.8415225Z",
     "updatedAt": null
+  },
+  {
+    "id": 15,
+    "masterId": 6,
+    "key": "Male",
+    "value": "1",
+    "description": null,
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:43:35.3212137Z",
+    "updatedAt": null
+  },
+  {
+    "id": 16,
+    "masterId": 6,
+    "key": "Female",
+    "value": "0",
+    "description": null,
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:43:43.8034245Z",
+    "updatedAt": "2026-12-07T06:44:09.428344Z"
+  },
+  {
+    "id": 17,
+    "masterId": 6,
+    "key": "Others",
+    "value": "2",
+    "description": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-12-07T06:43:58.3591848Z",
+    "updatedAt": "2026-12-07T06:44:38.3816561Z"
   }
 ]
