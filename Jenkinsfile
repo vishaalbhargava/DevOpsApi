@@ -81,7 +81,7 @@ pipeline {
 		steps {
 			powershell '''
 				try {
-					whoami
+					$ docker build -t %IMAGE_NAME%:latest .
 				}
 				finally{
 					Write-Host "Check Docker"
