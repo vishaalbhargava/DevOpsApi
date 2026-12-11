@@ -66,6 +66,15 @@ pipeline {
             }
         }
 		
+		stage('Check Docker') {
+		steps {
+			bat 'whoami'
+			bat 'echo %PATH%'
+			bat 'where docker'
+			bat 'docker version'
+			bat 'docker info'
+			}
+		}
 		stage('Docker Build') {
             steps {
                 echo 'Building Docker image...'
