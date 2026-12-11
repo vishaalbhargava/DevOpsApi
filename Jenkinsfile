@@ -81,7 +81,7 @@ pipeline {
 		steps {
 			powershell '''
 				try {
-					$ whoami
+					whoami
 				}
 				finally{
 					$Write-Host "Check Docker"
