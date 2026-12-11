@@ -84,7 +84,7 @@ pipeline {
 					whoami
 				}
 				finally{
-					$Write-Host "Check Docker"
+					Write-Host "Check Docker"
 				}
 			'''
 			}
