@@ -66,6 +66,7 @@ pipeline {
             }
         }
 		
+		<#
 		stage('Check Docker') {
 		steps {
 			bat 'whoami'
@@ -74,7 +75,25 @@ pipeline {
 			bat 'docker version'
 			bat 'docker info'
 			}
+		}#>
+		
+		stage('Check Docker') {
+		steps {
+			powershell '''
+				try {
+					$whoami
+					$Write-Host %PATH%
+					$where.exe docker
+					$docker version
+					$docker info
+				}
+				finally{
+					$Write-Host "Check Docker"
+				}
+			'''
+			}
 		}
+		
 		stage('Docker Build') {
             steps {
                 echo 'Building Docker image...'
