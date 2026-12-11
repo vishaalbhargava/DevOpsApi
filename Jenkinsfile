@@ -81,11 +81,7 @@ pipeline {
 		steps {
 			powershell '''
 				try {
-					$whoami
-					$Write-Host %PATH%
-					$where.exe docker
-					$docker version
-					$docker info
+					$ whoami
 				}
 				finally{
 					$Write-Host "Check Docker"
