@@ -77,18 +77,33 @@ pipeline {
 			}
 		}*/
 		
+		
 		stage('Check Docker') {
-		steps {
-			powershell '''
-				try {
-					$ docker build -t %IMAGE_NAME%:latest .
-				}
-				finally{
-					Write-Host "Check Docker"
-				}
-			'''
+			steps {
+				powershell '''
+					try {
+						Write-Host "Checking Docker availability..."
+
+						docker --version
+
+						Write-Host "Building Docker Image..."
+
+						docker build -t "${env:IMAGE_NAME}:latest" .
+
+						if ($LASTEXITCODE -ne 0) {
+							throw "Docker build failed!"
+						}
+
+						Write-Host "Docker image built successfully."
+					}
+					catch {
+						Write-Error $_
+						exit 1
+					}
+				'''
 			}
 		}
+
 		
 		stage('Docker Build') {
             steps {
