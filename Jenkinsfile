@@ -66,7 +66,7 @@ pipeline {
             }
         }
 		
-		<#
+		/*
 		stage('Check Docker') {
 		steps {
 			bat 'whoami'
@@ -75,7 +75,7 @@ pipeline {
 			bat 'docker version'
 			bat 'docker info'
 			}
-		}#>
+		}*/
 		
 		stage('Check Docker') {
 		steps {
