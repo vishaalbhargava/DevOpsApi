@@ -91,6 +91,7 @@ pipeline {
 					
                     try {
 						# Stop App Pool
+						<#
 						if ((Get-WebAppPoolState -Name $pool).Value -ne "Stopped") {
                             Stop-WebAppPool -Name $pool
                             # Wait until IIS releases files.
@@ -98,26 +99,27 @@ pipeline {
                                 Start-Sleep -Seconds 1
                                 if ((Get-WebAppPoolState -Name $pool).Value -eq "Stopped") { break }
                             }
-                        }
+                        }#>
 						
                         # Validate IIS Website
+						<#
                         $site = Get-Website -Name $siteName -ErrorAction Stop
 
                         if ($null -eq $site) {
                             throw "IIS Website not found: $siteName"
-                        }
+                        }#>
 
                         # Remember initial website state
                         $wasStarted = ($site.State -eq "Started")
 
                         # Stop IIS Website
-                        if ($wasStarted) {
+                        <#if ($wasStarted) {
                             Write-Host "Stopping IIS Website: $siteName"
 
                             Stop-Website -Name $siteName
 
                             Write-Host "IIS Website stopped successfully."
-                        }
+                        }#>
 
                         # Validate published files
                         if (!(Test-Path "$source\\MasterLookup.Api.dll")) {
@@ -169,7 +171,9 @@ pipeline {
 						# Start App Pool
 						Start-WebAppPool -Name $pool
 						
+						
                         # Restart IIS Website
+						<#
                         if ($wasStarted) {
                             Write-Host "Starting IIS Website: $siteName"
 
@@ -184,6 +188,7 @@ pipeline {
                         else {
                             Write-Host "Website was initially stopped. Keeping it stopped."
                         }
+						#>
                     }
                 '''
             }
