@@ -52,21 +52,21 @@ jobs:
         with:
           clean: true
 
-      - name: Check .NET 10 SDK
+      - name: Check .NET 8 SDK
         id: sdk
         run: |
           $hasSdk = $false
           if (Get-Command dotnet -ErrorAction SilentlyContinue) {
-            $hasSdk = [bool](dotnet --list-sdks | Select-String -Pattern '^10\.')
+            $hasSdk = [bool](dotnet --list-sdks | Select-String -Pattern '^8\.')
           }
-          Write-Host ".NET 10 SDK installed: $hasSdk"
+          Write-Host ".NET 8 SDK installed: $hasSdk"
           "installed=$($hasSdk.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
-      - name: Install .NET 10 SDK (only if missing)
+      - name: Install .NET 8 SDK (only if missing)
         if: steps.sdk.outputs.installed != 'true'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '8.0.x'
 
       - name: Show environment
         run: |
