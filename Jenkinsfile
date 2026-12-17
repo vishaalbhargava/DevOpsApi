@@ -7,24 +7,13 @@ pipeline {
     }
 
     environment {
-        // ASP.NET Core project
         API_PROJECT = 'MasterLookup.Api.csproj'
-
  		CONFIGURATION       = 'Release'
- 
-        // Temporary build directories
-        API_PUBLISH = 'C:\\JenkinsBuild\\API'
-
-        // IIS deployment directories
-        API_DEPLOY = 'C:\\inetpub\\wwwroot\\MasterLookupBackend'
-		
-		// Actual IIS Website Name
+        API_PUBLISH = 'D:\\JenkinsBuild\\MasterLookup_API'
+        API_DEPLOY = 'D:\\JenkinsDeploy\\MasterLookup_UI\\MasterLookupBackend'
         IIS_SITE_NAME = 'Default'
-		
 		IIS_APP_POOL        = 'Classic .NET AppPool'
-        
 		GIT_BRANCH          = '*/main'
-		
     }
 
     stages {
@@ -77,23 +66,6 @@ pipeline {
                 '''
             }
         }
-		
-		/*
-        stage('Deploy API to IIS') {
-            steps {
-                bat '''
-                    if not exist "%API_DEPLOY%" mkdir "%API_DEPLOY%"
-
-                    echo Application offline > "%API_DEPLOY%\\app_offline.htm"
-
-                    robocopy "%API_PUBLISH%" "%API_DEPLOY%" /E /R:2 /W:5 /XF appsettings.json appsettings.Production.json
-
-                    if errorlevel 8 exit /b 1
-
-                    if exist "%API_DEPLOY%\\app_offline.htm" del "%API_DEPLOY%\\app_offline.htm"
-                '''
-            }
-        }*/
 		
 		stage('Deploy API to IIS') {
             steps {
@@ -221,6 +193,13 @@ pipeline {
     post {
         success {
             echo 'SUCCESS: API deployed successfully!'
+
+            // Delete the Jenkins workspace (needs the "Workspace Cleanup" plugin)
+            echo 'Cleaning up Jenkins workspace...'
+            cleanWs(deleteDirs: true, disableDeferredWipeout: true, notFailBuild: true)
+
+            // Optional: also remove the publish output folder (it is outside the workspace)
+            bat 'if exist "%API_PUBLISH%" rmdir /s /q "%API_PUBLISH%"'
         }
 
         failure {
