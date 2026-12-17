@@ -79,47 +79,55 @@ pipeline {
                     $source = $env:API_PUBLISH
                     $destination = $env:API_DEPLOY
 
-                    $wasStarted = $false
+                    $wasStarted     = $false
+                    $poolWasStopped = $false
 					
 					if (!(Test-Path $source)) {
                         throw "Publish folder not found: $source"
                     }
                     
-					if (!(Test-Path "IIS:\\AppPools\\$pool")) {
+					# ---------- Pre-checks (outside try, so finally does not run) ----------
+                    if (!(Test-Path "IIS:\\AppPools\\$pool")) {
                         throw "IIS App Pool not found: $pool"
                     }
 					
+					$site = Get-Website | Where-Object { $_.Name -eq $siteName }
+                    if ($null -eq $site) {
+                        throw "IIS Website not found: $siteName"
+                    }
+					
                     try {
-						# Stop App Pool
-						<#
-						if ((Get-WebAppPoolState -Name $pool).Value -ne "Stopped") {
-                            Stop-WebAppPool -Name $pool
-                            # Wait until IIS releases files.
+						# ---------- Stop App Pool ----------
+                        $state = (Get-WebAppPoolState -Name $pool).Value
+                        Write-Host "Current state of app pool '$pool': $state"
+
+                        if ($state -ne "Stopped") {
+                            if ($state -ne "Stopping") {
+                                Write-Host "Stopping app pool: $pool"
+                                Stop-WebAppPool -Name $pool
+                            }
+
+                            # Wait up to 30 seconds for IIS to release files
                             for ($i = 0; $i -lt 30; $i++) {
                                 Start-Sleep -Seconds 1
                                 if ((Get-WebAppPoolState -Name $pool).Value -eq "Stopped") { break }
                             }
-                        }#>
-						
-                        # Validate IIS Website
-						<#
-                        $site = Get-Website -Name $siteName -ErrorAction Stop
 
-                        if ($null -eq $site) {
-                            throw "IIS Website not found: $siteName"
-                        }#>
+                            if ((Get-WebAppPoolState -Name $pool).Value -ne "Stopped") {
+                                throw "App pool '$pool' did not stop within 30 seconds."
+                            }
+                        }
+                        $poolWasStopped = $true
+                        Write-Host "App pool '$pool' is stopped."
 
-                        # Remember initial website state
+                        # ---------- Stop IIS Website ----------
                         $wasStarted = ($site.State -eq "Started")
 
-                        # Stop IIS Website
-                        <#if ($wasStarted) {
+                        if ($wasStarted) {
                             Write-Host "Stopping IIS Website: $siteName"
-
                             Stop-Website -Name $siteName
-
                             Write-Host "IIS Website stopped successfully."
-                        }#>
+                        }
 
                         # Validate published files
                         if (!(Test-Path "$source\\MasterLookup.Api.dll")) {
@@ -168,17 +176,18 @@ pipeline {
                     }
                     finally {
 						
-						# Start App Pool
-						Start-WebAppPool -Name $pool
-						
-						
-                        # Restart IIS Website
-						<#
+						# ---------- Start App Pool ----------
+                        if ($poolWasStopped -and (Get-WebAppPoolState -Name $pool).Value -ne "Started") {
+                            Write-Host "Starting app pool: $pool"
+                            Start-WebAppPool -Name $pool
+                            Write-Host "App pool '$pool' started."
+                        }
+
+                        # ---------- Restart IIS Website ----------
                         if ($wasStarted) {
                             Write-Host "Starting IIS Website: $siteName"
 
-                            $currentSite = Get-Website -Name $siteName -ErrorAction Stop
-
+                            $currentSite = Get-Website | Where-Object { $_.Name -eq $siteName }
                             if ($currentSite.State -ne "Started") {
                                 Start-Website -Name $siteName
                             }
@@ -188,7 +197,6 @@ pipeline {
                         else {
                             Write-Host "Website was initially stopped. Keeping it stopped."
                         }
-						#>
                     }
                 '''
             }
